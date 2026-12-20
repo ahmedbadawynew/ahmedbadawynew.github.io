@@ -1075,9 +1075,9 @@ function forgotInfo(){
   $('#lock').innerHTML=`<div class="lk"><h2>نسيت الباسورد؟</h2>
    <div style="font-size:14px;line-height:1.9;color:var(--ink)"><b>لو إنت صاحب الحساب (الأدمن):</b><br>
    1) افتح الشيت ← Extensions ← Apps Script بحساب جوجل بتاعك.<br>
-   2) في أول قسم الحماية من Code.gs اكتب باسورد جديد (6 حروف+) بين العلامتين في سطر <span dir="ltr">NEW_ADMIN_PASSWORD</span> واحفظ.<br>
+   2) شغّل دالة <span dir="ltr">resetAdminPassword</span> من المحرر، هتولّد باسورد مؤقت ويظهر في سجل التنفيذ.<br>
    3) اختار الدالة <span dir="ltr">resetAdminPassword</span> من القايمة اللي فوق واضغط Run.<br>
-   4) ادخل باليوزر القديم والباسورد الجديد، وبعدها امسح الباسورد من الكود.<br>
+   4) ادخل باليوزر القديم والباسورد المؤقت، وغيّره فورًا من قسم الأمان.<br>
    الداتا والمستخدمين ما بيتمسحوش.<br><br>
    <b>لو إنت مستخدم عادي:</b> اطلب من صاحب الحساب يعمل لك باسورد جديد من "الأمان والمستخدمين".</div>
    <button class="btn" style="background:var(--ink)" onclick="lockScreen('login')">رجوع</button></div>`;
@@ -1086,7 +1086,7 @@ function openChangePw(){
   if(shOpen)upTo(openSec);
   sheet(`<h3>🔑 تغيير الباسورد</h3>
    <label>الباسورد الحالي</label><input id="p_old" type="password" autocomplete="current-password" ${ent('p_new')}>
-   <label>الباسورد الجديد (6 حروف+)</label><input id="p_new" type="password" autocomplete="new-password" ${ent('p_new2')}>
+   <label>الباسورد الجديد (8 حروف+)</label><input id="p_new" type="password" autocomplete="new-password" ${ent('p_new2')}>
    <label>أكد الباسورد الجديد</label><input id="p_new2" type="password" autocomplete="new-password" ${ent(null,'doChangePw()')}>
    <small style="color:var(--mut);display:block;margin-top:8px">بعد التغيير هيتقفل التطبيق على أي جهاز تاني متسجل بالباسورد القديم.</small>
    <button class="btn" onclick="doChangePw()">تغيير</button>`);
@@ -1094,7 +1094,7 @@ function openChangePw(){
 function doChangePw(){
   const o=val('p_old'),n=val('p_new');
   if(!o)return toast('اكتب الباسورد الحالي');
-  if(n.length<6)return toast('الباسورد الجديد 6 حروف على الأقل');
+  if(n.length<8)return toast('الباسورد الجديد 8 حروف على الأقل');
   if(n!==val('p_new2'))return toast('الباسورد الجديد مش متطابق');
   if(!busyOn('جاري التغيير…'))return;
   google.script.run.withSuccessHandler(t=>{busyOff();TOKEN=t;if(ls.get('dt'))ls.set('dt',t);closeSheet();toast('الباسورد اتغيّر ✔')})
@@ -1129,7 +1129,7 @@ function userForm(){
   RET=openSec;upTo(openSec);
   sheet(`<h3>${UF.isNew?'مستخدم جديد':'تعديل: '+esc(UF.name)}</h3>
    ${UF.isNew?`<label>اسم المستخدم (حروف أو أرقام من غير مسافات)</label><input id="u_name" autocomplete="off" value="${esc(UF.name)}">`:''}
-   <label>${UF.isNew?'الباسورد (6 حروف+)':'باسورد جديد (سيبه فاضي لو مش عايز تغيّره)'}</label><input id="u_pass" type="text" autocomplete="off">
+   <label>${UF.isNew?'الباسورد (8 حروف+)':'باسورد جديد (سيبه فاضي لو مش عايز تغيّره)'}</label><input id="u_pass" type="text" autocomplete="off">
    <label>الحسابات اللي يشوفها ويتعامل معاها</label>
    ${accs.map(a=>`<label class="chk"><input class="u_ac" type="checkbox" value="${a.id}" ${UF.accounts.includes(a.id)?'checked':''}> ${esc(a.name)}</label>`).join('')||'<div class="empty">ضيف حسابات الأول</div>'}
    <label>الالتزامات (يشوفها، ولو علّمت "يقدر يدفعه" يدفعها من حساباته)</label>
@@ -1144,8 +1144,8 @@ function userForm(){
 function saveUserUi(){
   ufKeep();
   if(UF.isNew&&!/^[A-Za-z0-9_.\-\u0600-\u06FF]{2,30}$/.test(UF.name))return toast('الاسم حروف أو أرقام من غير مسافات (حرفين+)');
-  if(UF.isNew&&(UF.pass||'').length<6)return toast('الباسورد 6 حروف على الأقل');
-  if(!UF.isNew&&UF.pass&&UF.pass.length<6)return toast('الباسورد 6 حروف على الأقل');
+  if(UF.isNew&&(UF.pass||'').length<8)return toast('الباسورد 8 حروف على الأقل');
+  if(!UF.isNew&&UF.pass&&UF.pass.length<8)return toast('الباسورد 8 حروف على الأقل');
   if(!UF.accounts.length&&!UF.obs.length)return toast('اختار حساب أو التزام على الأقل');
   if(UF.obPay.length&&!UF.accounts.length)return toast('اختار حساب يدفع منه الالتزام');
   if(!UF.spend&&!UF.deposit&&!confirm('من غير صلاحيات هيشوف الرصيد والحركات بس. تمام؟'))return;
@@ -1432,7 +1432,7 @@ function lockScreen(mode,tryFp){
   L.style.display='flex';
   L.innerHTML=mode==='setup'?`<div class="lk"><h2>إنشاء الحماية</h2><small style="color:var(--mut)">أول مرة بس. اختار يوزر وباسورد.</small>
    <label>اليوزر (حروف أو أرقام من غير مسافات)</label><input id="l_u" autocomplete="username" ${ent('l_p')}>
-   <label>الباسورد (6 حروف على الأقل)</label><input id="l_p" type="password" autocomplete="new-password" ${ent('l_p2')}>
+   <label>الباسورد (8 حروف على الأقل)</label><input id="l_p" type="password" autocomplete="new-password" ${ent('l_p2')}>
    <label>أكد الباسورد</label><input id="l_p2" type="password" ${ent(null,'doSetup()')}>
    <label class="chk"><input id="l_r" type="checkbox" checked> افتكرني على الموبايل ده</label>
    <button class="btn" onclick="doSetup()">إنشاء ودخول</button></div>`
@@ -1447,7 +1447,7 @@ function lockScreen(mode,tryFp){
 function unlocked(){$('#lock').style.display='none';$('#lock').innerHTML='';$('#nav').style.display='';load()}
 function doSetup(){
   const u=val('l_u'),p=val('l_p');
-  if(!u||p.length<6)return toast('اليوزر والباسورد (6 حروف+)');
+  if(!u||p.length<8)return toast('اليوزر والباسورد (8 حروف+)');
   if(p!==val('l_p2'))return toast('الباسورد مش متطابق');
   if(!busyOn('جاري الإنشاء…'))return;
   google.script.run.withSuccessHandler(()=>{busyOff();doLogin()}).withFailureHandler(e=>{busyOff();toast(netErr(e)?'النت بطيء، جرّب تاني':e.message)}).setup(u,p);
